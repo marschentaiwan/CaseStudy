@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Human Touch 最佳案例研討系統 | SKODA</title>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;700;900&family=Inter:wght@300;400;500;600;700;800&family=Bebas+Neue&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;700;900&family=Inter:wght@300;400;500;600;700;800&family=Bebas+Neue&family=Pinyon+Script&display=swap" rel="stylesheet">
 <style>
   :root {
     --skoda-green: #78FAAE;
@@ -1251,6 +1251,161 @@
     .nav-row { flex-direction: column; }
     th, td { padding: 10px 8px; font-size: 12px; }
   }
+  /* ============ 結業證書 · 結果頁區塊 ============ */
+  .cert-section {
+    margin-top: 8px;
+    padding: 28px;
+    background: #F2F7F4;
+    border-left: 3px solid var(--skoda-green);
+  }
+  .cert-section-head {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    gap: 16px; flex-wrap: wrap; margin-bottom: 22px;
+  }
+  .cert-eyebrow {
+    font-family: 'Bebas Neue', sans-serif; font-size: 12px;
+    letter-spacing: 0.22em; color: var(--skoda-deep); opacity: .7;
+  }
+  .cert-section-title {
+    font-family: 'Noto Serif TC', serif; font-size: 20px; margin-top: 4px;
+  }
+  .btn-cert {
+    background: var(--skoda-deep); color: var(--skoda-green); border: none;
+    padding: 14px 28px; font-family: inherit; font-size: 15px; font-weight: 700;
+    letter-spacing: 0.08em; cursor: pointer; transition: background .2s;
+  }
+  .btn-cert:hover { background: #0E3A2F; }
+  .cert-preview-wrap {
+    max-width: 920px; margin: 0 auto;
+    box-shadow: 0 14px 40px rgba(4, 43, 31, 0.16);
+  }
+  .cert-fail-note {
+    font-size: 14px; color: #7C4A00; background: #FFF3D6;
+    border: 1px solid #E8A14F; padding: 12px 16px;
+  }
+  #certPrintHost { display: none; }
+
+  /* ============ 結業證書本體(以容器寬度 cqw 等比縮放) ============ */
+  .cert {
+    container-type: inline-size;
+    position: relative; width: 100%; aspect-ratio: 297 / 210;
+    background: #FFFFFF; overflow: hidden;
+    font-family: 'Noto Serif TC', serif; color: #042B1F;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .cert-inner {
+    position: absolute; inset: 0;
+    border: 1.4cqw solid #042B1F;
+    display: flex; flex-direction: column;
+    background:
+      radial-gradient(circle at 92% 30%, rgba(120,250,174,0.10) 0, rgba(120,250,174,0) 34cqw),
+      #FFFFFF;
+  }
+  .cert-inner::after {
+    content: ''; position: absolute; inset: 0.9cqw;
+    border: 0.14cqw solid #78FAAE; pointer-events: none;
+  }
+  .cert-band {
+    background: #042B1F;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 2.2cqw 4.6cqw;
+  }
+  .cert-logo { height: 6.4cqw; width: auto; display: block; }
+  .cert-band-right { text-align: right; }
+  .cert-band-en {
+    font-family: 'Bebas Neue', sans-serif; font-size: 2.6cqw;
+    letter-spacing: 0.32em; color: #78FAAE; line-height: 1;
+    -webkit-text-stroke: 0.07cqw #78FAAE; paint-order: stroke fill;
+  }
+  .cert-band-sub {
+    font-size: 1.25cqw; color: rgba(255,255,255,0.78);
+    letter-spacing: 0.22em; margin-top: 0.7cqw;
+  }
+  .cert-body {
+    flex: 1; display: flex; align-items: center; gap: 4cqw;
+    padding: 1.6cqw 6.2cqw 0;
+  }
+  .cert-main { flex: 1; min-width: 0; }
+  .cert-kicker {
+    font-size: 1.5cqw; font-weight: 700; letter-spacing: 0.5em;
+    color: rgba(4,43,31,0.55);
+  }
+  .cert-lead { font-size: 1.6cqw; margin-top: 1.5cqw; color: rgba(4,43,31,0.72); }
+  .cert-name {
+    display: inline-block; font-size: 5.6cqw; font-weight: 900; line-height: 1.1;
+    margin-top: 0.4cqw; padding: 0 3cqw 0.5cqw 0;
+    border-bottom: 0.22cqw solid #78FAAE;
+  }
+  .cert-dealer { font-size: 2cqw; font-weight: 700; margin-top: 1.1cqw; }
+  .cert-text { font-size: 1.6cqw; line-height: 1.75; margin-top: 1.3cqw; color: rgba(4,43,31,0.82); }
+  .cert-text b { color: #042B1F; background: rgba(120,250,174,0.38); padding: 0 0.45cqw; }
+  .cert-seal { flex: none; }
+  .cert-seal-ring {
+    width: 14.5cqw; height: 14.5cqw; border-radius: 50%;
+    background: #042B1F; color: #78FAAE;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    box-shadow: 0 0 0 0.55cqw #FFFFFF, 0 0 0 0.85cqw #78FAAE;
+  }
+  .cert-seal-top, .cert-seal-bot {
+    font-family: 'Bebas Neue', sans-serif; font-size: 1.35cqw; letter-spacing: 0.3em;
+    color: rgba(120,250,174,0.85); line-height: 1;
+  }
+  .cert-seal-score {
+    font-family: 'Bebas Neue', sans-serif; font-size: 6cqw; line-height: 1;
+    margin: 0.5cqw 0 0.3cqw;
+  }
+  .cert-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    margin: 1.8cqw 6.2cqw 0;
+    border-top: 0.14cqw solid rgba(4,43,31,0.22);
+    border-bottom: 0.14cqw solid rgba(4,43,31,0.22);
+  }
+  .cert-cell { padding: 1.3cqw 1.4cqw; border-left: 0.14cqw solid rgba(4,43,31,0.12); }
+  .cert-cell:first-child { border-left: none; padding-left: 0; }
+  .cert-cell span {
+    display: block; font-family: 'Inter', sans-serif; font-size: 1.05cqw;
+    letter-spacing: 0.16em; color: rgba(4,43,31,0.55);
+  }
+  .cert-cell b { display: block; font-size: 1.9cqw; font-weight: 700; margin-top: 0.45cqw; }
+  .cert-cell small {
+    display: block; font-family: 'Inter', sans-serif; font-size: 1cqw;
+    color: rgba(4,43,31,0.55); margin-top: 0.25cqw;
+  }
+  .cert-foot {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    padding: 1.8cqw 6.2cqw 2.8cqw;
+  }
+  .cert-no {
+    font-family: 'Inter', sans-serif; font-size: 1cqw;
+    letter-spacing: 0.12em; color: rgba(4,43,31,0.5);
+  }
+  .cert-sign { text-align: center; }
+  .cert-sign-script {
+    font-family: 'Pinyon Script', 'Snell Roundhand', 'Apple Chancery', 'Brush Script MT', cursive;
+    font-size: 3.4cqw; line-height: 1.1; color: #042B1F; padding: 0 1.5cqw 0.3cqw;
+    font-weight: 400; -webkit-text-stroke: 0.045cqw #042B1F; paint-order: stroke fill;
+    white-space: nowrap;
+  }
+  .cert-sign-line { width: 24cqw; margin: 0 auto 0.7cqw; border-top: 0.14cqw solid #042B1F; }
+  .cert-sign-caption {
+    font-family: 'Inter', sans-serif; font-size: 1.05cqw; letter-spacing: 0.24em;
+    text-transform: uppercase; color: rgba(4,43,31,0.7);
+  }
+
+  /* ============ 列印證書:只印 #certPrintHost,A4 橫式單頁 ============ */
+  @media print {
+    @page certpage { size: A4 landscape; margin: 0; }
+    html:has(body.print-cert), body.print-cert {
+      margin: 0 !important; padding: 0 !important; background: #FFFFFF !important;
+    }
+    body.print-cert > *:not(#certPrintHost) { display: none !important; }
+    body.print-cert #certPrintHost {
+      display: block !important; page: certpage;
+      width: 297mm; height: 209mm; overflow: hidden;
+    }
+    body.print-cert #certPrintHost .cert { width: 297mm; height: 209mm; aspect-ratio: auto; }
+  }
+
   @media print {
     body::before, body::after { display: none; }
     .admin-entry, .admin-actions, .filter-bar, .actions-row, .conn-state { display: none !important; }
@@ -1367,8 +1522,8 @@
               <div class="lbl">Real Cases</div>
             </div>
             <div class="meta-item">
-              <div class="num">10</div>
-              <div class="lbl">Questions</div>
+              <div class="num">6</div>
+              <div class="lbl">Periods</div>
             </div>
             <div class="meta-item">
               <div class="num">80%</div>
@@ -1381,7 +1536,7 @@
       <div class="landing-right">
         <div class="form-eyebrow">REGISTRATION · 學員報到</div>
         <h2 class="form-title">開始今天的學習旅程</h2>
-        <p class="form-hint">請填寫以下資訊以開始本次案例研討。每次可從 53 個真實案例中依條件挑選並抽題,搭配深度題目進行測驗。</p>
+        <p class="form-hint">請填寫以下資訊並選擇題目期別,系統會出該期全部案例的題目。測驗達 80 分即可列印結業證書。</p>
 
         <form id="registerForm">
           <div class="field">
@@ -1402,42 +1557,22 @@
 
           <!-- ============ 出題篩選 ============ -->
           <div class="quiz-config">
-            <div class="config-eyebrow">QUIZ CONFIG · 出題設定</div>
-            <p class="config-hint">預設會從所有案例隨機抽 10 題,你也可以指定題數、類型與年份。</p>
+            <div class="config-eyebrow">QUIZ PERIOD · 題目期別</div>
+            <p class="config-hint">請選擇要測驗的期別,將出該期全部案例的題目(銷售與服務皆包含)。</p>
 
             <div class="config-row">
-              <label class="config-lbl">題數 <span class="config-cnt" id="cfgCountValue">10</span></label>
-              <div class="config-chips" data-group="count">
-                <button type="button" class="cfg-chip" data-val="5">5 題</button>
-                <button type="button" class="cfg-chip active" data-val="10">10 題</button>
-                <button type="button" class="cfg-chip" data-val="15">15 題</button>
-                <button type="button" class="cfg-chip" data-val="20">20 題</button>
-              </div>
-            </div>
-
-            <div class="config-row">
-              <label class="config-lbl">類型</label>
-              <div class="config-chips" data-group="type">
-                <button type="button" class="cfg-chip active" data-val="all">全部</button>
-                <button type="button" class="cfg-chip" data-val="銷售">僅銷售</button>
-                <button type="button" class="cfg-chip" data-val="服務">僅服務</button>
-              </div>
-            </div>
-
-            <div class="config-row">
-              <label class="config-lbl">年份</label>
+              <label class="config-lbl">期別</label>
               <div class="config-chips" data-group="year">
-                <button type="button" class="cfg-chip active" data-val="all">全部</button>
-                <button type="button" class="cfg-chip" data-val="2026Q1">2026 Q1</button>
+                <button type="button" class="cfg-chip active" data-val="2026Q3">2026 Q3</button>
                 <button type="button" class="cfg-chip" data-val="2026Q2">2026 Q2</button>
-                <button type="button" class="cfg-chip" data-val="2026Q3">2026 Q3</button>
+                <button type="button" class="cfg-chip" data-val="2026Q1">2026 Q1</button>
                 <button type="button" class="cfg-chip" data-val="2025">2025</button>
                 <button type="button" class="cfg-chip" data-val="2024">2024</button>
                 <button type="button" class="cfg-chip" data-val="2023">2023</button>
               </div>
             </div>
 
-            <div class="config-info" id="cfgInfo">符合條件的案例:30 個 · 將隨機抽 10 題</div>
+            <div class="config-info" id="cfgInfo">2026 Q3 · 共 12 個案例 · 將出 12 題</div>
           </div>
 
           <button type="submit" class="btn-primary" id="btnStart"><span>開始作答 START</span></button>
@@ -1512,13 +1647,25 @@
           </div>
         </div>
 
-        <h3 style="font-family:'Noto Serif TC',serif; font-size:20px; margin-bottom:8px;">作答檢視</h3>
+        <!-- ============ 結業證書 ============ -->
+        <div class="cert-section" id="certSection">
+          <div class="cert-section-head">
+            <div>
+              <div class="cert-eyebrow">CERTIFICATE · 結業證書</div>
+              <h3 class="cert-section-title" id="certSectionTitle">恭喜通過,您的結業證書已產生</h3>
+            </div>
+            <button type="button" class="btn-cert" id="btnPrintCert" onclick="printCertificate()">列印結業證書</button>
+          </div>
+          <div class="cert-preview-wrap" id="certPreviewWrap"></div>
+          <p class="cert-fail-note" id="certFailNote">成績未達 80 分,通過後即可列印結業證書。歡迎回到首頁再挑戰一次。</p>
+        </div>
+
+        <h3 style="font-family:'Noto Serif TC',serif; font-size:20px; margin:40px 0 8px;">作答檢視</h3>
         <p style="font-size:13px; color:rgba(10,31,24,0.55); margin-bottom:8px;">下方列出每題您的答案與正確答案，請仔細回顧以加深學習。</p>
 
         <div class="review-list" id="reviewList"></div>
 
         <div class="actions-row">
-          <button class="btn-secondary" onclick="window.print()" style="flex:1;">列印成績單</button>
           <button class="btn-go" onclick="restart()" style="flex:1;">完成 / 返回首頁</button>
         </div>
       </div>
@@ -1585,6 +1732,7 @@
               <th>姓名</th>
               <th>據點</th>
               <th>職務</th>
+              <th>題目</th>
               <th>分數</th>
               <th>答對 / 總題</th>
               <th>用時</th>
@@ -7332,72 +7480,57 @@ function init() {
   initQuizConfig();
 }
 
-/* ============ 出題設定 (chips + 動態統計) ============ */
-const QUIZ_CONFIG = { count: 10, type: 'all', year: 'all' };
+/* ============ 題目期別 (只依期別出題,出該期全部案例) ============ */
+const QUIZ_CONFIG = { year: '2026Q3' };
+
+/* 期別代碼 → 顯示名稱:'2026Q3' → '2026 Q3';'2025' → '2025' */
+function periodLabel(code) {
+  if (!code) return '—';
+  const m = String(code).match(/^(\d{4})(Q\d)$/);
+  return m ? `${m[1]} ${m[2]}` : String(code);
+}
+window.periodLabel = periodLabel;
+
+/* 案例 → 期別代碼(2026 依季別,2023-2025 依年份) */
+function casePeriodCode(c) {
+  if (!c) return '';
+  return (c.year === 2026 && c.quarter) ? `${c.year}${c.quarter}` : String(c.year);
+}
 
 function initQuizConfig() {
-  document.querySelectorAll('.config-chips').forEach(group => {
-    const key = group.dataset.group; // 'count' | 'type' | 'year'
+  const group = document.querySelector('.config-chips[data-group="year"]');
+  if (group) {
     group.addEventListener('click', (e) => {
       const btn = e.target.closest('.cfg-chip');
       if (!btn) return;
-      // 移除同組所有 active
       group.querySelectorAll('.cfg-chip').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
-      // 更新 QUIZ_CONFIG
-      const val = btn.dataset.val;
-      QUIZ_CONFIG[key] = (key === 'count') ? parseInt(val, 10) : val;
-      if (key === 'count') {
-        document.getElementById('cfgCountValue').textContent = val;
-      }
+      QUIZ_CONFIG.year = btn.dataset.val;
       updateConfigInfo();
     });
-  });
+  }
   updateConfigInfo();
 }
 
-/* 依照當前 QUIZ_CONFIG 過濾 CASES */
+/* 依照選定期別過濾 CASES */
 function getFilteredCases() {
-  return CASES.filter(c => {
-    if (QUIZ_CONFIG.type !== 'all' && c.type !== QUIZ_CONFIG.type) return false;
-    if (QUIZ_CONFIG.year !== 'all') {
-      // 2026 分為 Q1 / Q2 / Q3;2023-2025 只有年份
-      if (QUIZ_CONFIG.year === '2026Q1') {
-        if (c.year !== 2026 || c.quarter !== 'Q1') return false;
-      } else if (QUIZ_CONFIG.year === '2026Q2') {
-        if (c.year !== 2026 || c.quarter !== 'Q2') return false;
-      } else if (QUIZ_CONFIG.year === '2026Q3') {
-        if (c.year !== 2026 || c.quarter !== 'Q3') return false;
-      } else {
-        if (String(c.year) !== QUIZ_CONFIG.year) return false;
-      }
-    }
-    // 確認案例有對應題目 (排除意外遺漏)
-    return !!QUESTIONS_PER_CASE[c.id];
-  });
+  return CASES.filter(c =>
+    casePeriodCode(c) === QUIZ_CONFIG.year && !!QUESTIONS_PER_CASE[c.id]
+  );
 }
-function getConfigCount() { return QUIZ_CONFIG.count; }
 
-/* 動態顯示「符合條件的案例:X 個 · 將隨機抽 Y 題」 */
+/* 顯示「2026 Q3 · 共 12 個案例 · 將出 12 題」 */
 function updateConfigInfo() {
   const box = document.getElementById('cfgInfo');
   if (!box) return;
   const pool = getFilteredCases();
-  const want = QUIZ_CONFIG.count;
   if (pool.length === 0) {
-    box.textContent = '⚠ 目前的篩選條件下沒有可用案例,請放寬條件';
+    box.textContent = '⚠ 此期別目前沒有可用案例';
     box.classList.add('warn');
     return;
   }
-  const actual = Math.min(want, pool.length);
-  const warn = pool.length < want;
-  if (warn) {
-    box.textContent = `符合條件的案例:${pool.length} 個 · 將全部抽出(少於 ${want} 題)`;
-    box.classList.add('warn');
-  } else {
-    box.textContent = `符合條件的案例:${pool.length} 個 · 將隨機抽 ${actual} 題`;
-    box.classList.remove('warn');
-  }
+  box.textContent = `${periodLabel(QUIZ_CONFIG.year)} · 共 ${pool.length} 個案例 · 將出 ${pool.length} 題`;
+  box.classList.remove('warn');
 }
 
 init();
@@ -7515,21 +7648,25 @@ document.getElementById('registerForm').addEventListener('submit', e => {
   STATE.user.role = document.getElementById('userRole').value.trim();
   if (!STATE.user.dealer || !STATE.user.name) return;
 
-  // 從 CASES 中依照使用者篩選條件抽題
+  // 依選定期別出題:該期全部案例,順序隨機
   const filtered = getFilteredCases();
-  const wanted = getConfigCount();
   if (filtered.length === 0) {
-    alert('目前的篩選條件下沒有可用案例,請放寬條件');
+    alert('此期別目前沒有可用案例,請選擇其他期別');
     return;
   }
-  const actualCount = Math.min(wanted, filtered.length);
-  const shuffled = [...filtered].sort(() => Math.random() - 0.5);
-  STATE.selectedCases = shuffled.slice(0, actualCount);
+  STATE.period = QUIZ_CONFIG.year;
+  STATE.selectedCases = [...filtered].sort(() => Math.random() - 0.5);
 
   // 每個案例對應其固定題目
   STATE.questions = STATE.selectedCases.map(c => {
     const q = QUESTIONS_PER_CASE[c.id];
-    return { ...q, caseId: c.id };
+    // 每次作答都把 A/B/C/D 選項位置打亂,並重新對應正確答案
+    const order = q.options.map((_, i) => i);
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    return { ...q, options: order.map(i => q.options[i]), answer: order.indexOf(q.answer), caseId: c.id };
   });
 
   STATE.answers = new Array(STATE.questions.length).fill(null);
@@ -7874,6 +8011,9 @@ async function submitQuiz() {
     answers: STATE.answers.slice(),
     detailedAnswers,
     completedAt: finishedAt.toISOString(),
+    // 本次題目期別(例:2026Q3 / 2025)
+    period: STATE.period || '',
+    periodLabel: periodLabel(STATE.period),
     // 防重複指紋:name + dealer + score + elapsed(用時秒數)
     // 同一人同時間提交完全一樣的分數+用時的機率極低,可用來偵測重複
     fingerprint: `${STATE.user.name}|${STATE.user.dealer}|${score}|${elapsedSec}`
@@ -7931,6 +8071,17 @@ async function submitQuiz() {
   document.getElementById('sumDealer').textContent = STATE.user.dealer;
   document.getElementById('sumTime').textContent = finishedAt.toLocaleString('zh-TW');
 
+  // 結業證書(通過才可列印)
+  renderCertificate({
+    name: STATE.user.name,
+    dealer: STATE.user.dealer,
+    period: STATE.period,
+    score, correct, total,
+    elapsed: elapsedSec,
+    finishedAt,
+    certNo: makeCertNo(STATE.period, finishedAt, record.fingerprint)
+  }, pass);
+
   document.getElementById('reviewList').innerHTML = STATE.questions.map((q, i) => {
     const userAns = STATE.answers[i];
     const ok = userAns === q.answer;
@@ -7962,10 +8113,123 @@ function restart() {
   STATE.current = 0;
   STATE.submitted = false;
   STATE.submitting = false;
+  // 解除上一次提交時對「完成」按鈕的鎖定,否則同一瀏覽器第二次測驗會無法提交
+  const nextBtn = document.getElementById('btnNext');
+  delete nextBtn.dataset.submitting;
+  nextBtn.disabled = false;
+  nextBtn.style.opacity = '';
+  nextBtn.style.cursor = '';
   document.getElementById('registerForm').reset();
   showScreen('screen-landing');
 }
 window.restart = restart;
+
+/* ============ 結業證書 ============ */
+let CERT_FILE_TITLE = '';
+
+function formatDuration(sec) {
+  sec = Math.max(0, Math.floor(sec || 0));
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${m} 分 ${String(s).padStart(2, '0')} 秒`;
+}
+function formatDateZh(d) {
+  return `${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日`;
+}
+/* 證書編號:HT-2026Q3-20261110-A3F9(末四碼由指紋+時間雜湊,同一筆成績固定) */
+function makeCertNo(period, date, fp) {
+  const ymd = `${date.getFullYear()}${String(date.getMonth() + 1).padStart(2, '0')}${String(date.getDate()).padStart(2, '0')}`;
+  const src = `${fp}|${date.getTime()}`;
+  let h = 0;
+  for (let i = 0; i < src.length; i++) { h = ((h << 5) - h + src.charCodeAt(i)) | 0; }
+  const tail = (Math.abs(h) % 0xFFFF).toString(16).toUpperCase().padStart(4, '0');
+  return `HT-${period || 'NA'}-${ymd}-${tail}`;
+}
+
+function buildCertificateHTML(d) {
+  const logo = (document.querySelector('.ht-logo') || {}).src || '';
+  const per = periodLabel(d.period);
+  return `
+    <div class="cert">
+      <div class="cert-inner">
+        <div class="cert-band">
+          ${logo ? `<img class="cert-logo" src="${logo}" alt="Human Touch">` : ''}
+          <div class="cert-band-right">
+            <div class="cert-band-en">CERTIFICATE OF COMPLETION</div>
+            <div class="cert-band-sub">Human Touch 最佳案例研討</div>
+          </div>
+        </div>
+        <div class="cert-body">
+          <div class="cert-main">
+            <div class="cert-kicker">結 業 證 書</div>
+            <div class="cert-lead">茲證明</div>
+            <div class="cert-name">${escapeHtml(d.name)}</div>
+            <div class="cert-dealer">${escapeHtml(d.dealer)}</div>
+            <div class="cert-text">已完成 Human Touch 最佳案例研討 <b>${escapeHtml(per)}</b> 期測驗,成績合格,特頒此證。</div>
+          </div>
+          <div class="cert-seal">
+            <div class="cert-seal-ring">
+              <span class="cert-seal-top">PASSED</span>
+              <span class="cert-seal-score">${d.score}</span>
+              <span class="cert-seal-bot">SCORE</span>
+            </div>
+          </div>
+        </div>
+        <div class="cert-grid">
+          <div class="cert-cell"><span>題目期別</span><b>${escapeHtml(per)}</b></div>
+          <div class="cert-cell"><span>測驗分數</span><b>${d.score} 分</b><small>答對 ${d.correct} / ${d.total} 題</small></div>
+          <div class="cert-cell"><span>測驗時間</span><b>${formatDuration(d.elapsed)}</b></div>
+          <div class="cert-cell"><span>完成日期</span><b>${formatDateZh(d.finishedAt)}</b></div>
+        </div>
+        <div class="cert-foot">
+          <div class="cert-no">證書編號 ${escapeHtml(d.certNo)}</div>
+          <div class="cert-sign"><div class="cert-sign-script">Škoda Taiwan</div><div class="cert-sign-line"></div><div class="cert-sign-caption">Human Touch</div></div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderCertificate(d, pass) {
+  const wrap = document.getElementById('certPreviewWrap');
+  const btn = document.getElementById('btnPrintCert');
+  const note = document.getElementById('certFailNote');
+  const title = document.getElementById('certSectionTitle');
+  if (!wrap) return;
+  if (pass) {
+    wrap.innerHTML = buildCertificateHTML(d);
+    wrap.style.display = '';
+    btn.style.display = '';
+    note.style.display = 'none';
+    title.textContent = '恭喜通過,您的結業證書已產生';
+    CERT_FILE_TITLE = `HumanTouch_結業證書_${periodLabel(d.period)}_${d.dealer}_${d.name}`;
+  } else {
+    wrap.innerHTML = '';
+    wrap.style.display = 'none';
+    btn.style.display = 'none';
+    note.style.display = '';
+    title.textContent = '尚未取得結業證書';
+    CERT_FILE_TITLE = '';
+  }
+}
+
+function printCertificate() {
+  const src = document.querySelector('#certPreviewWrap .cert');
+  if (!src) return;
+  const host = document.getElementById('certPrintHost');
+  host.innerHTML = src.outerHTML;
+  const origTitle = document.title;
+  if (CERT_FILE_TITLE) document.title = CERT_FILE_TITLE;   // 存 PDF 時的預設檔名
+  document.body.classList.add('print-cert');
+  const cleanup = () => {
+    document.body.classList.remove('print-cert');
+    host.innerHTML = '';
+    document.title = origTitle;
+    window.removeEventListener('afterprint', cleanup);
+  };
+  window.addEventListener('afterprint', cleanup);
+  setTimeout(() => window.print(), 80);
+}
+window.printCertificate = printCertificate;
 
 /* ============ STORAGE (local fallback) ============ */
 function loadLocalRecords() {
@@ -8110,7 +8374,7 @@ function renderTable() {
 
   const tbody = document.getElementById('adminTbody');
   if (!filtered.length) {
-    tbody.innerHTML = '<tr><td colspan="9" class="empty-state">目前沒有符合條件的記錄</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="10" class="empty-state">目前沒有符合條件的記錄</td></tr>';
     return;
   }
 
@@ -8124,6 +8388,7 @@ function renderTable() {
         <td><strong>${escapeHtml(r.name)}</strong></td>
         <td>${escapeHtml(r.dealer)}</td>
         <td>${escapeHtml(r.role || '—')}</td>
+        <td>${escapeHtml(getRecordPeriod(r))}</td>
         <td><strong>${r.score}</strong></td>
         <td>${r.correct} / ${r.total}</td>
         <td>${m}:${s}</td>
@@ -8135,6 +8400,22 @@ function renderTable() {
 }
 window.renderTable = renderTable;
 
+/* 取得一筆紀錄的題目期別:
+   新紀錄直接讀 period 欄位;舊紀錄(無 period)由作答的案例 ID 反推,
+   若橫跨多個期別(舊版全題庫隨機抽題)則顯示「綜合(舊版)」 */
+let CASE_INDEX = null;
+function getRecordPeriod(r) {
+  if (r.periodLabel) return r.periodLabel;
+  if (r.period) return periodLabel(r.period);
+  const ids = (r.detailedAnswers || []).map(a => a && a.caseId).filter(Boolean);
+  if (!ids.length) return '—';
+  if (!CASE_INDEX) { CASE_INDEX = {}; CASES.forEach(c => { CASE_INDEX[c.id] = c; }); }
+  const codes = new Set(ids.map(id => casePeriodCode(CASE_INDEX[id])).filter(Boolean));
+  if (codes.size === 1) return periodLabel([...codes][0]);
+  return codes.size > 1 ? '綜合(舊版)' : '—';
+}
+window.getRecordPeriod = getRecordPeriod;
+
 function escapeHtml(s) {
   if (s == null) return '';
   return String(s).replace(/[&<>"']/g, c => ({
@@ -8145,9 +8426,10 @@ function escapeHtml(s) {
 function exportCSV() {
   const records = (typeof getDisplayRecords === 'function') ? getDisplayRecords() : CACHED_RECORDS;
   if (!records.length) { alert('目前沒有可匯出的記錄'); return; }
-  const headers = ['編號', '姓名', '據點', '職務', '分數', '答對', '總題數', '狀態', '用時(秒)', '完成時間'];
+  const headers = ['編號', '姓名', '據點', '職務', '題目', '分數', '答對', '總題數', '狀態', '用時(秒)', '完成時間'];
   const rows = records.map((r, i) => [
     i + 1, r.name, r.dealer, r.role || '',
+    getRecordPeriod(r),
     r.score, r.correct, r.total,
     r.pass ? '通過' : '未通過',
     r.elapsed,
@@ -8228,5 +8510,7 @@ function closeLightbox() {
 }
 window.openLightbox = openLightbox;
 </script>
+<!-- 列印證書時才使用的容器(位於 .stage 之外) -->
+<div id="certPrintHost" aria-hidden="true"></div>
 </body>
 </html>
