@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
-<head>
+<head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Human Touch 最佳案例研討系統 | SKODA</title>
@@ -1682,6 +1682,7 @@
         </div>
         <div class="admin-actions">
           <button class="btn-mini" onclick="showScreen('screen-landing')">← 返回首頁</button>
+          <button class="btn-mini" onclick="adminLogout()">登出</button>
           <button class="btn-mini" onclick="refreshRecords()">重新整理</button>
           <button class="btn-mini" onclick="exportCSV()">匯出 CSV</button>
           <button class="btn-mini" id="btnDedup" onclick="toggleDedupe()">隱藏重複紀錄</button>
@@ -4055,9 +4056,18 @@ var qrcode = function() {
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
 import {
-  getFirestore, collection, addDoc, getDocs, query, orderBy, serverTimestamp,
+  getFirestore, collection, setDoc, getDocs, query, orderBy, serverTimestamp,
   doc, deleteDoc
 } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
+import {
+  getAuth, GoogleAuthProvider, signInWithPopup, signOut
+} from "https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js";
+
+// 可進入 ADMIN 後台的 Google 帳號(須與 firestore.rules 內名單一致)
+const ADMIN_EMAILS = [
+  'mars.chentaiwan@gmail.com',
+  'marschen0937901397@gmail.com'
+];
 
 const firebaseConfig = {
   apiKey: "AIzaSyBRZRWud_BWZueZrLDR6dO3uhlulhbuhSM",
@@ -4085,37 +4095,28 @@ window.__fb = {
   saveRecord: async (record) => {
     if (!db) throw new Error('No DB · Firebase 未初始化');
     const recForCloud = { ...record };
-    delete recForCloud.id; // let firestore assign
+    delete recForCloud.id;
 
-    // 雲端去重:同 fingerprint 在 5 分鐘內視為重複,不再寫入
-    // fingerprint = name + dealer + score + elapsed (大於 99% 機率不會重複碰撞)
-    if (record.fingerprint) {
-      try {
-        const cutoffMs = Date.now() - 5 * 60 * 1000;
-        const recent = query(
-          collection(db, 'records'),
-          orderBy('completedAt', 'desc')
-        );
-        const snap = await getDocs(recent);
-        for (const doc of snap.docs) {
-          const d = doc.data();
-          if (d.fingerprint === record.fingerprint) {
-            const t = d.completedAt ? new Date(d.completedAt).getTime() : 0;
-            if (t > cutoffMs) {
-              console.warn('[saveRecord] 偵測到 5 分鐘內的重複提交,略過寫入。fp=' + record.fingerprint);
-              return doc.id; // 回傳既有 doc id,流程繼續
-            }
-          }
-        }
-      } catch (e) {
-        // 去重檢查失敗就直接寫入,不阻擋流程
-        console.warn('[saveRecord] 去重檢查失敗,直接寫入:', e);
-      }
-    }
+    // 防重複:以「期別 + 指紋」作為文件編號寫入。
+    // 同一筆紀錄再次寫入時,Firestore 規則會拒絕(禁止修改既有文件),
+    // 因此不需要下載全部紀錄比對,學員端也不再讀取任何人的資料。
+    const base = record.fingerprint
+      ? `${record.period || ''}|${record.fingerprint}`
+      : `${record.period || ''}|${record.name || ''}|${record.completedAt || ''}`;
+    const docId = 'r_' + encodeURIComponent(base).slice(0, 1400);
 
     recForCloud.createdAt = serverTimestamp();
-    const ref = await addDoc(collection(db, 'records'), recForCloud);
-    return ref.id;
+    try {
+      await setDoc(doc(db, 'records', docId), recForCloud);
+    } catch (e) {
+      const msg = (e && e.message) || '';
+      if ((e && e.code === 'permission-denied') || msg.includes('insufficient permissions')) {
+        console.warn('[saveRecord] 紀錄已存在,略過重複寫入。id=' + docId);
+        return docId;
+      }
+      throw e;
+    }
+    return docId;
   },
   // load all records
   loadRecords: async () => {
@@ -4128,6 +4129,25 @@ window.__fb = {
       out.push({ id: d.id, ...data });
     });
     return out;
+  },
+  // ADMIN:Google 帳號登入
+  adminSignIn: async () => {
+    const auth = getAuth(firebaseApp);
+    if (auth.currentUser && ADMIN_EMAILS.includes(auth.currentUser.email)) {
+      return auth.currentUser.email;
+    }
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+    const cred = await signInWithPopup(auth, provider);
+    const email = cred.user && cred.user.email;
+    if (!ADMIN_EMAILS.includes(email)) {
+      await signOut(auth);
+      throw new Error('NOT_ADMIN:' + email);
+    }
+    return email;
+  },
+  adminSignOut: async () => {
+    await signOut(getAuth(firebaseApp));
   },
   // delete a record by doc id
   deleteRecord: async (docId) => {
@@ -8248,16 +8268,38 @@ function saveLocalRecord(rec) {
 let CACHED_RECORDS = [];
 
 async function openAdmin() {
-  const pwd = prompt('請輸入管理員密碼：');
-  if (pwd === null) return;
-  if (pwd !== 'skoda2025') {
-    alert('密碼錯誤');
+  if (!window.__fb || !window.__fb.adminSignIn) {
+    alert('雲端尚未連線,無法開啟管理後台');
+    return;
+  }
+  try {
+    await window.__fb.adminSignIn();
+  } catch (e) {
+    const msg = (e && e.message) || String(e);
+    if (msg.startsWith('NOT_ADMIN:')) {
+      alert('此帳號沒有管理權限:' + msg.slice(10));
+    } else if (e && (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request')) {
+      // 使用者自行關閉登入視窗
+    } else if (e && e.code === 'auth/unauthorized-domain') {
+      alert('登入失敗:請到 Firebase Console → Authentication → 設定 → 授權網域,加入 marschentaiwan.github.io');
+    } else if (e && e.code === 'auth/popup-blocked') {
+      alert('登入視窗被瀏覽器封鎖,請允許此網站開啟快顯視窗後再試一次');
+    } else {
+      alert('登入失敗:' + msg);
+    }
     return;
   }
   showScreen('screen-admin');
   await refreshRecords();
 }
 window.openAdmin = openAdmin;
+
+async function adminLogout() {
+  try { if (window.__fb && window.__fb.adminSignOut) await window.__fb.adminSignOut(); } catch (e) { console.warn(e); }
+  CACHED_RECORDS = [];
+  showScreen('screen-landing');
+}
+window.adminLogout = adminLogout;
 
 async function refreshRecords() {
   CACHED_RECORDS = [];
